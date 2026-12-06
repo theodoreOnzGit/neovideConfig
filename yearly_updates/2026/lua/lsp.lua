@@ -6,15 +6,43 @@
 -- install + manage language servers
 require("mason").setup()
 
--- Only run `cargo check` for the active crate instead of the whole workspace,
--- so large multi-crate workspaces don't exhaust CPU/RAM on startup or save.
+-- Keep rust-analyzer memory bounded on large multi-crate workspaces:
+-- 1. Only check the active crate (not --workspace) and skip examples/benches/tests.
+-- 2. Cap the internal Salsa LRU cache.
+-- 3. If Neovim is launched inside a member crate directory (a Cargo.toml with
+--    [package] and without [workspace]), pass `linkedProjects` so rust-analyzer
+--    only loads that crate and its dependencies instead of the whole workspace.
+local ra_settings = {
+  check = {
+    workspace = false,
+    allTargets = false,
+  },
+  cargo = {
+    allTargets = false,
+  },
+  lru = {
+    capacity = 64,
+  },
+}
+
+local cwd_cargo = vim.fn.getcwd() .. "/Cargo.toml"
+if vim.fn.filereadable(cwd_cargo) == 1 then
+  local has_package, has_workspace = false, false
+  for _, line in ipairs(vim.fn.readfile(cwd_cargo)) do
+    if line:match("^%s*%[package%]") then
+      has_package = true
+    elseif line:match("^%s*%[workspace%]") then
+      has_workspace = true
+    end
+  end
+  if has_package and not has_workspace then
+    ra_settings.linkedProjects = { cwd_cargo }
+  end
+end
+
 vim.lsp.config("rust_analyzer", {
   settings = {
-    ["rust-analyzer"] = {
-      check = {
-        workspace = false,
-      },
-    },
+    ["rust-analyzer"] = ra_settings,
   },
 })
 
