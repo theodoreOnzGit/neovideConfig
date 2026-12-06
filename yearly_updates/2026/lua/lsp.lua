@@ -54,9 +54,13 @@ local function find_scoped_rust_project(cwd)
     return nil
   end
 
-  -- Walk up to find a parent workspace with `target/kovan-scip/plan.json`.
+  -- Walk up to find a parent workspace with `target/kovan-scip/`.
   local dir = vim.fn.fnamemodify(cwd, ":h")
   while dir and dir ~= "" and dir ~= "/" do
+    local direct_proj = dir .. "/target/kovan-scip/rust-project-" .. pkg_name .. ".json"
+    if vim.fn.filereadable(direct_proj) == 1 then
+      return direct_proj
+    end
     local plan_path = dir .. "/target/kovan-scip/plan.json"
     if vim.fn.filereadable(plan_path) == 1 then
       local ok, plan = pcall(vim.json.decode, table.concat(vim.fn.readfile(plan_path), "\n"))
