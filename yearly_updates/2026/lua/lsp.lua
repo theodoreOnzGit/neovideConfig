@@ -6,6 +6,18 @@
 -- install + manage language servers
 require("mason").setup()
 
+-- Only run `cargo check` for the active crate instead of the whole workspace,
+-- so large multi-crate workspaces don't exhaust CPU/RAM on startup or save.
+vim.lsp.config("rust_analyzer", {
+  settings = {
+    ["rust-analyzer"] = {
+      check = {
+        workspace = false,
+      },
+    },
+  },
+})
+
 -- ensure the servers we want are installed, then enable them through Neovim's
 -- native LSP. `automatic_enable` calls vim.lsp.enable() for installed servers,
 -- so we no longer need lsp-zero.
