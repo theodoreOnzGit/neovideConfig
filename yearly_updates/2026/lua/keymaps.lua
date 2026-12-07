@@ -17,3 +17,7 @@ vim.keymap.set("n", "<leader>e", "<cmd>Neotree toggle<cr>", { desc = "Toggle fil
 vim.keymap.set("", "f", function()
   require("hop").hint_words({ current_line_only = false })
 end, { remap = true, desc = "Hop to word" })
+
+-- LSP: show available code actions (Space + c + a)
+vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action,
+    { desc = "Code actions" })
