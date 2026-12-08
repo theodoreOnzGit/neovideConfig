@@ -8,7 +8,10 @@ require("mason").setup()
 
 -- Keep rust-analyzer memory bounded on large multi-crate workspaces:
 -- 1. Only check the active crate (not --workspace) and skip examples/benches/tests.
--- 2. Cap the internal Salsa LRU cache.
+-- 2. Cap the internal Salsa LRU cache, and skip cache priming: by default
+--    rust-analyzer indexes every crate in the closure at startup (818 crates
+--    for outram-park-digital-twin-engine); without priming it loads only what
+--    the open files reach, at the cost of a slower first jump into a new crate.
 -- 3. If Neovim is launched inside a member crate directory (a Cargo.toml with
 --    [package] and without [workspace]), look for a single-crate/partition
 --    `rust-project.json` (either `<cwd>/rust-project.json` or the matching
@@ -25,6 +28,9 @@ local ra_settings = {
   },
   lru = {
     capacity = 64,
+  },
+  cachePriming = {
+    enable = false,
   },
 }
 
