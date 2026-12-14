@@ -70,6 +70,37 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
         run: nvim --headless -c "luafile tests/check.lua" -c "qa!"
 
+      - name: Install rust-glancer with cargo (pinned tag)
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          ./install.sh --no-pull --with-rust-glancer
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Create demo crate with a type error
+        run: |
+          mkdir -p "$RUNNER_TEMP/demo/src"
+          printf '[package]\nname = "demo"\nversion = "0.1.0"\nedition = "2021"\n' > "$RUNNER_TEMP/demo/Cargo.toml"
+          printf 'fn main() { let x: i32 = "not a number"; println!("{x}"); }\n' > "$RUNNER_TEMP/demo/src/main.rs"
+      - name: Rust Glancer attach check
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+          ATTACH_PROJECT: ${{ runner.temp }}/demo
+        run: |
+          rust-glancer --version || true
+          nvim --headless -c "luafile tests/attach-rust.lua" -c "qa!"
+
+      - name: Parity check (keybindings and plugins, issue #7)
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+          ATTACH_PROJECT: ${{ runner.temp }}/demo
+        run: nvim --headless -c "luafile tests/parity.lua" -c "qa!"
+
   macos:
     name: macOS (install.sh)
     runs-on: macos-latest

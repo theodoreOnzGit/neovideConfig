@@ -203,7 +203,7 @@ Leader is **Space**. The keys below are the ones this config binds, and they mat
 | `<leader>rn` | Rename symbol |
 | `<leader>ca` | Code actions |
 
-Neovim's native LSP defaults also apply once a server is attached: `K` hover, `grr` references, `gri` implementation, `grt` type definition, `grn` rename, `gra` code action, `gO` document symbols, `[d` / `]d` diagnostics.
+Neovim's native LSP defaults also apply once a server is attached: `K` hover, `grr` references, `gri` implementation, `grn` rename, `gra` code action, `gO` document symbols, `[d` / `]d` diagnostics.
 
 ### Files and navigation
 
