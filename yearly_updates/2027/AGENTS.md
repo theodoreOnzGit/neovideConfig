@@ -52,6 +52,9 @@ workarounds rather than porting them. See `README.md`, "Why the shift".
    that contains the repo.
 10. **Paths.** Use `vim.fn.stdpath(...)` in Lua. Do not hardcode `~/.config` or
     `%LOCALAPPDATA%` in the config itself.
+11. **aerial.nvim is pinned to `nvim-0.11` on Neovim 0.11.** Its default branch
+    needs 0.12 and prints an error at startup on 0.11. The pin is conditional on
+    `vim.fn.has("nvim-0.12")`, so 0.12+ uses the default branch.
 
 ## Conventions (carried from 2026)
 
@@ -75,6 +78,8 @@ workarounds rather than porting them. See `README.md`, "Why the shift".
 - #7 Parity audit. The `\ff` documentation mismatch is decided (see decision 5);
   the parity checklist is still open.
 - #8 README, this file, and the validation log.
+- #10 CI: installer and headless smoke test on Windows, macOS, Ubuntu and Arch.
+  Workflow `.github/workflows/install-2027.yml`, test `tests/check.lua`.
 
 ## Validation status
 
@@ -89,9 +94,16 @@ Verified:
 - LuaSnip build condition: `vim.fn.executable("make")` returns both branches correctly
   (checked with and without `make` on PATH). Not yet run through lazy.nvim.
 
+- Ubuntu job steps, run locally with Neovim 0.11.0 (official binary, Linux x86_64):
+  `install.sh --no-pull` (fresh install and backup), `Lazy! sync`, and
+  `tests/check.lua`, which passed all checks. Negative test: an injected startup
+  error makes the check fail.
+- This run found a real problem: aerial's default branch errors on 0.11. Fixed (decision 11).
+
 Not verified:
 
-- Neovim 0.11+ startup, lazy.nvim plugin installation, and any `:checkhealth` output.
+- The Windows, macOS and Arch jobs of CI (#10) have not run yet. Their first run is the test.
+- `:checkhealth` output, and LSP attachment for Lua and LaTeX.
 - LSP attachment for Lua, LaTeX, and Rust Glancer. Rust Glancer capabilities.
 - `install.ps1` at runtime on Windows.
 - Any installer run on macOS.

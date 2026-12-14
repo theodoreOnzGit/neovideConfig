@@ -85,6 +85,9 @@ local plugins = {
   -- aerial uses the LSP backend and telescope uses regex preview highlighting.
   {
     "stevearc/aerial.nvim",
+    -- aerial's default branch needs Neovim 0.12. On 0.11 it prints an error at
+    -- startup, so pin its nvim-0.11 branch there. Nil on 0.12+ = default branch.
+    branch = (vim.fn.has("nvim-0.12") == 0) and "nvim-0.11" or nil,
     opts = {},
     dependencies = {
       "nvim-tree/nvim-web-devicons",

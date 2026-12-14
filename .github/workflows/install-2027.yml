@@ -1,0 +1,189 @@
+# CI for the 2027 Neovim config (issue #10).
+#
+# For each platform: install the config with the platform's installer, sync
+# plugins with lazy.nvim, then run yearly_updates/2027/tests/check.lua headless.
+#
+# Neovim is pinned to 0.11.0 on the GitHub-hosted runners. The Arch job uses the
+# Arch package and fails if it is older than 0.11.
+
+name: install-2027
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "yearly_updates/2027/**"
+      - ".github/workflows/install-2027.yml"
+  pull_request:
+    paths:
+      - "yearly_updates/2027/**"
+      - ".github/workflows/install-2027.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NVIM_VERSION: v0.11.0
+  CONFIG_SRC: yearly_updates/2027
+
+jobs:
+  ubuntu:
+    name: Ubuntu (install.sh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ env.NVIM_VERSION }}
+      - name: Show versions
+        run: nvim --version | head -1 && git --version
+      - name: Install config (first run)
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          ./install.sh --no-pull
+          test -f "$XDG_CONFIG_HOME/nvim/init.lua"
+          test -d "$XDG_CONFIG_HOME/nvim/lua"
+          test -f "$XDG_CONFIG_HOME/nvim/lua/lsp.lua"
+      - name: Install config (second run makes a backup)
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          ./install.sh --no-pull
+          ls "$XDG_CONFIG_HOME" | grep -q '^nvim\.bak-'
+      - name: Sync plugins
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: nvim --headless "+Lazy! sync" +qa
+      - name: Headless check
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: nvim --headless -c "luafile tests/check.lua" -c "qa!"
+
+  macos:
+    name: macOS (install.sh)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ env.NVIM_VERSION }}
+      - name: Show versions
+        run: nvim --version | head -1 && git --version
+      - name: Install config (first run)
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          ./install.sh --no-pull
+          test -f "$XDG_CONFIG_HOME/nvim/init.lua"
+      - name: Install config (second run makes a backup)
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: |
+          ./install.sh --no-pull
+          ls "$XDG_CONFIG_HOME" | grep -q '^nvim\.bak-'
+      - name: Sync plugins
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: nvim --headless "+Lazy! sync" +qa
+      - name: Headless check
+        working-directory: ${{ env.CONFIG_SRC }}
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+        run: nvim --headless -c "luafile tests/check.lua" -c "qa!"
+
+  windows:
+    name: Windows (install.ps1)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ env.NVIM_VERSION }}
+      - name: Show versions
+        run: |
+          nvim --version | Select-Object -First 1
+          git --version
+      - name: Install config (first run)
+        working-directory: ${{ env.CONFIG_SRC }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\install.ps1 -NoPull
+          if (-not (Test-Path "$env:LOCALAPPDATA\nvim\init.lua")) { throw 'init.lua not installed' }
+      - name: Install config (second run makes a backup)
+        working-directory: ${{ env.CONFIG_SRC }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\install.ps1 -NoPull
+          if (-not (Get-ChildItem $env:LOCALAPPDATA -Filter 'nvim.bak-*')) { throw 'no backup created' }
+      - name: Sync plugins
+        run: |
+          nvim --headless "+Lazy! sync" +qa
+          if ($LASTEXITCODE -ne 0) { throw "Lazy sync failed ($LASTEXITCODE)" }
+      - name: Headless check
+        working-directory: ${{ env.CONFIG_SRC }}
+        run: |
+          nvim --headless -c "luafile tests/check.lua" -c "qa!"
+          if ($LASTEXITCODE -ne 0) { throw "headless check failed ($LASTEXITCODE)" }
+
+  arch:
+    name: Arch Linux (install.sh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: archlinux:latest
+    env:
+      XDG_CONFIG_HOME: /tmp/xdg-config
+      XDG_DATA_HOME: /tmp/xdg-data
+    steps:
+      - name: Install packages
+        run: |
+          pacman -Syu --noconfirm git neovim
+      - name: Check Neovim version is 0.11+
+        run: |
+          nvim --version | head -1
+          ver=$(nvim --version | head -1 | sed -E 's/^NVIM v//')
+          major=${ver%%.*}; rest=${ver#*.}; minor=${rest%%[!0-9]*}
+          if [ "$major" -eq 0 ] && [ "$minor" -lt 11 ]; then
+            echo "Arch neovim $ver is older than 0.11"; exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Install config (first run)
+        working-directory: ${{ env.CONFIG_SRC }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          ./install.sh --no-pull
+          test -f "$XDG_CONFIG_HOME/nvim/init.lua"
+      - name: Install config (second run makes a backup)
+        working-directory: ${{ env.CONFIG_SRC }}
+        run: |
+          ./install.sh --no-pull
+          ls "$XDG_CONFIG_HOME" | grep -q '^nvim\.bak-'
+      - name: Sync plugins
+        run: nvim --headless "+Lazy! sync" +qa
+      - name: Headless check
+        working-directory: ${{ env.CONFIG_SRC }}
+        run: nvim --headless -c "luafile tests/check.lua" -c "qa!"
