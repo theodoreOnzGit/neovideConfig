@@ -282,7 +282,7 @@ Rust Glancer reads its settings only from `init_options`. None are set in this c
 - Diagnostics are off by default.
 - Build scripts are not executed. Generated code appears only after you build the project.
 - Some changes take effect only after you save: new `impl` blocks and new imports. Same as upstream's documented behaviour.
-- The LuaSnip build step runs `make install_jsregexp`. Without `make` (typical on Windows), that build fails and snippet transforms are unavailable. Neovim still starts. Fixing this is part of [#5](https://github.com/theodoreOnzGit/neovideConfig/issues/5).
+- Snippet transforms need LuaSnip's optional `jsregexp` library, which is built with `make install_jsregexp`. The build is only declared when `make` is on PATH, so Windows without `make` skips it. Neovim and snippets still work; transforms do not. See [#5](https://github.com/theodoreOnzGit/neovideConfig/issues/5).
 
 ---
 

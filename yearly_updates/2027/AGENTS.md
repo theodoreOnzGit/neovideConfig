@@ -68,8 +68,8 @@ workarounds rather than porting them. See `README.md`, "Why the shift".
   documented, not assumed.
 - #3 Confirm Rust Glancer `init_options` key names; retire the 2026 workarounds.
 - #4 Memory and startup benchmark. No memory claims without a measurement log.
-- #5 Windows support: LuaSnip's `make install_jsregexp` build fails without `make`.
-  Missing optional tools must not crash Neovim.
+- #5 Windows support. LuaSnip's `make install_jsregexp` build is now declared only when
+  `make` is on PATH (`lua/plugins.lua`). Still open: runtime check on Windows.
 - #6 Arch/macOS installer behaviour; the 2026 `install.sh` pull fails on a submodule's
   detached HEAD. Fixed in 2027 by skipping the pull there.
 - #7 Parity audit. The `\ff` documentation mismatch is decided (see decision 5);
@@ -86,6 +86,8 @@ Verified:
   for `nvim --version` (the container's Neovim is 0.9.5).
 - `install.ps1` parses under PowerShell 7.4.6.
 - No `rust_analyzer` references remain in this folder.
+- LuaSnip build condition: `vim.fn.executable("make")` returns both branches correctly
+  (checked with and without `make` on PATH). Not yet run through lazy.nvim.
 
 Not verified:
 
