@@ -73,8 +73,6 @@ if command -v rustup >/dev/null 2>&1; then
 else
     warn "rustup not found. Rust tooling needs rustup (see README.md)."
 fi
-command -v make >/dev/null 2>&1 \
-    || warn "make not found. LuaSnip's optional jsregexp build will be skipped."
 
 # --- 2. Find or fetch the repo ----------------------------------------------
 

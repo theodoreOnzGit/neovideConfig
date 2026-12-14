@@ -42,7 +42,6 @@ What does **not** change: the plugin stack, the keybindings, and the workflow.
 | A Nerd Font in your terminal | File and symbol icons | Recommended |
 | rustup, with `rust-src` | Rust toolchain for Rust Glancer | For Rust only |
 | `rust-glancer` binary on PATH | Rust LSP | For Rust only |
-| `make` | Builds luasnip's `jsregexp` for snippet transforms | Optional (Linux and macOS only) |
 | `claude` CLI | Enables claudecode.nvim | Optional |
 
 The config starts without the Rust tools. It shows a warning instead of failing.
@@ -97,7 +96,7 @@ Install a Nerd Font from [nerdfonts.com](https://www.nerdfonts.com/font-download
 **Arch Linux:**
 
 ```bash
-sudo pacman -S git rustup make
+sudo pacman -S git rustup
 rustup default stable
 rustup component add rust-src
 ```
@@ -282,7 +281,7 @@ Rust Glancer reads its settings only from `init_options`. None are set in this c
 - Diagnostics are off by default.
 - Build scripts are not executed. Generated code appears only after you build the project.
 - Some changes take effect only after you save: new `impl` blocks and new imports. Same as upstream's documented behaviour.
-- Snippet transforms need LuaSnip's optional `jsregexp` library, which is built with `make install_jsregexp`. The build is only declared when `make` is on PATH, so Windows without `make` skips it. Neovim and snippets still work; transforms do not. See [#5](https://github.com/theodoreOnzGit/neovideConfig/issues/5).
+- LuaSnip's optional `jsregexp` library (snippet transforms) is not built. It is turned off on every platform, so `make` is not needed.
 
 ---
 

@@ -123,11 +123,7 @@ local plugins = {
   {
     "L3MON4D3/LuaSnip",
     version = "v2.*",
-    -- Optional: builds the jsregexp library for snippet transforms. It needs
-    -- `make`, which is usually missing on native Windows, so the build is only
-    -- declared when make is on PATH. Without it, Neovim and LuaSnip still work;
-    -- only transform snippets are unavailable.
-    build = vim.fn.executable("make") == 1 and "make install_jsregexp" or nil,
+    -- No `build` step: jsregexp (snippet transforms) is deliberately not used.
   },
 
   -- LSP installer + native enabling (configured in lua/lsp.lua).
