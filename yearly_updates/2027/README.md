@@ -130,33 +130,43 @@ rust-glancer --help
 
 ### 4. Install this config
 
-The 2027 edition is installed by copying `yearly_updates/2027/` to Neovim's config directory. The installers for each platform (`install.sh` and `install.ps1`) are still in progress ([#5](https://github.com/theodoreOnzGit/neovideConfig/issues/5), [#6](https://github.com/theodoreOnzGit/neovideConfig/issues/6)). Until they exist, copy by hand.
+The installers copy `yearly_updates/2027/` into Neovim's config folder. Both use `stdpath("config")` from Neovim itself, back up the existing config first, and keep files they did not install (such as `lazy-lock.json`).
 
-Check the config directory first. Neovim reports it:
+Until this edition is merged to `main`, pass the `develop` branch.
 
-```bash
-nvim --headless -c 'lua print(vim.fn.stdpath("config"))' -c 'qa'
-```
-
-**macOS and Linux:**
+**macOS and Arch Linux (and other Unix-like systems):**
 
 ```bash
-git clone https://github.com/theodoreOnzGit/neovideConfig.git
-mkdir -p ~/.config/nvim
-cp -a neovideConfig/yearly_updates/2027/. ~/.config/nvim/
+git clone --branch develop https://github.com/theodoreOnzGit/neovideConfig.git
+cd neovideConfig/yearly_updates/2027
+./install.sh
 ```
 
-Back up an existing `~/.config/nvim` first if you have one.
+Options:
 
-**Windows (PowerShell):**
+| Flag | Effect |
+|---|---|
+| `--clean` | Replace the whole config folder. Asks for confirmation (`--yes` skips it). |
+| `--no-pull` | Do not update the repo first. |
+| `--branch NAME` | Branch to clone when no checkout exists (default `main`). |
+
+**Windows (PowerShell, no WSL):**
 
 ```powershell
-git clone https://github.com/theodoreOnzGit/neovideConfig.git
-New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\nvim" | Out-Null
-Copy-Item -Recurse -Force "neovideConfig\yearly_updates\2027\*" "$env:LOCALAPPDATA\nvim\"
+git clone --branch develop https://github.com/theodoreOnzGit/neovideConfig.git
+cd neovideConfig\yearly_updates\2027
+.\install.ps1
 ```
 
-Back up an existing `%LOCALAPPDATA%\nvim` first if you have one.
+Options: `-Clean`, `-NoPull`, `-Yes`, `-Branch NAME`, with the same meanings.
+
+If PowerShell refuses to run the script, allow local scripts for your user once:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+**Install by hand** (if you prefer not to run a script): copy `init.lua`, `lua/` and `spell/` from `yearly_updates/2027/` into the folder that `nvim --headless -c 'lua print(vim.fn.stdpath("config"))' -c 'qa'` prints.
 
 ### 5. First launch
 
@@ -191,11 +201,11 @@ Neovim's native LSP defaults also apply once a server is attached: `K` hover, `g
 |---|---|
 | `<leader>e` | Toggle neo-tree file explorer |
 | `f` | Hop to any word on screen |
-| `\ff` | Telescope: find files |
-| `\fb` | Telescope: buffers |
-| `\fh` | Telescope: help tags |
+| `<leader>ff` | Telescope: find files |
+| `<leader>fb` | Telescope: buffers |
+| `<leader>fh` | Telescope: help tags |
 
-Note the `\ff`, `\fb` and `\fh` bindings: these are a literal backslash followed by the letters, not `<leader>`. The 2026 README documented them as `<leader>ff` etc.; that is a documentation error, tracked in [#7](https://github.com/theodoreOnzGit/neovideConfig/issues/7).
+Telescope uses the leader prefix in 2027. The 2026 config bound these to a literal `\ff` / `\fb` / `\fh`, while its README said `<leader>`; the 2027 config follows the README. See [#7](https://github.com/theodoreOnzGit/neovideConfig/issues/7).
 
 ### Harpoon (file marks)
 
@@ -284,16 +294,20 @@ Rust Glancer reads its settings only from `init_options`. None are set in this c
 | Rust project scoping | Kovan `rust-project.json` discovery | Removed |
 | Missing Rust tooling | rust-analyzer installed by Mason | Warning, config still starts |
 | Platforms | Written for Arch and Windows | macOS, Windows and Linux, one config |
-| Install | `install.sh` (Arch) | Manual copy for now; `install.sh` and `install.ps1` in progress |
-| Keybindings, plugins | — | Unchanged |
+| Install | `install.sh` (Arch) | `install.sh` (Unix, macOS) and `install.ps1` (Windows) |
+| Telescope keys | `\ff`, `\fb`, `\fh` (literal backslash) | `<leader>ff`, `<leader>fb`, `<leader>fh` |
+| Keybindings, plugins | — | Otherwise unchanged |
 
 ---
 
 ## Validation status
 
-Checked so far:
+Full log: [AGENTS.md](AGENTS.md), "Validation status".
 
-- Lua files were copied from 2026 and changed only where noted.
-- No `rust_analyzer` references remain in the 2027 directory.
+Verified:
 
-Not yet verified: Neovim 0.11+ startup, plugin loading, LSP attachment, Rust Glancer capabilities, and any Windows or macOS install. See `CLAUDE.md` once it is written.
+- All Lua files pass a syntax check.
+- `install.sh`: fresh install, backup of an existing config, `--clean` refused without confirmation, and `--clean --yes`. Tested with a version stub, since the container's Neovim is 0.9.5.
+- `install.ps1` parses under PowerShell 7.4.6.
+
+Not verified: Neovim 0.11+ startup, plugin installation, LSP attachment (Lua, LaTeX, Rust Glancer), `install.ps1` at runtime on Windows, any install on macOS, and memory or startup measurements.
