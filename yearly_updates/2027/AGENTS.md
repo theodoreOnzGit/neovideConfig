@@ -3,6 +3,10 @@
 This file is the single source of agent guidance for this edition. `CLAUDE.md`
 points here. Read this before changing anything in this folder.
 
+## Hard rules
+
+- **Response length:** summarise every response in one paragraph, five lines at most, unless the user asks for more. Shorter is better.
+
 ## Scope
 
 - Work only in `yearly_updates/2027/`, unless the user explicitly says otherwise.
