@@ -7,21 +7,28 @@
 #   2. Check prerequisites and report anything missing.
 #   3. Back up the current config folder to <folder>.bak-<timestamp>.
 #   4. Copy init.lua, lua/ and spell/ from yearly_updates/2027 into the config folder.
+#   5. With --with-rust-glancer: build and install the rust-glancer binary with
+#      cargo, from the pinned release tag. Nothing here uses Mason.
 #
 # Files in the config folder that this repo does not carry (lazy-lock.json, for
 # example) are kept. --clean replaces the whole folder instead, after a confirmation.
 #
-# Usage: ./install.sh [--clean] [--no-pull] [--yes] [--branch NAME]
-#   --clean      remove the config folder first (asks first unless --yes)
-#   --no-pull    do not update the repo; use the checkout as it is
-#   --yes        skip the confirmation prompt for --clean
-#   --branch     branch to clone when no checkout exists (default: main)
+# Usage: ./install.sh [--clean] [--no-pull] [--yes] [--branch NAME] [--with-rust-glancer]
+#   --clean              remove the config folder first (asks first unless --yes)
+#   --no-pull            do not update the repo; use the checkout as it is
+#   --yes                skip the confirmation prompt for --clean
+#   --branch             branch to clone when no checkout exists (default: main)
+#   --with-rust-glancer  install the rust-glancer binary with cargo (needs rustup)
+#                        RUST_GLANCER_TAG overrides the release tag (default v0.5.3)
 set -euo pipefail
 
 REPO_URL="https://github.com/theodoreOnzGit/neovideConfig.git"
+RG_REPO_URL="https://github.com/rust-glancer/rust-glancer"
+RG_TAG="${RUST_GLANCER_TAG:-v0.5.3}"
 CLEAN=0
 NO_PULL=0
 ASSUME_YES=0
+WITH_RG=0
 BRANCH="main"
 
 while [[ $# -gt 0 ]]; do
@@ -30,6 +37,7 @@ while [[ $# -gt 0 ]]; do
         --no-pull)  NO_PULL=1 ;;
         --yes)      ASSUME_YES=1 ;;
         --branch)   shift; BRANCH="${1:?--branch needs a name}" ;;
+        --with-rust-glancer) WITH_RG=1 ;;
         -h|--help)  sed -n '2,21p' "$0"; exit 0 ;;
         *)          echo "unknown option: $1" >&2; exit 2 ;;
     esac
@@ -38,6 +46,38 @@ done
 
 warn() { echo "warning: $*" >&2; }
 die()  { echo "error: $*" >&2; exit 1; }
+
+install_rust_glancer() {
+    if command -v rust-glancer >/dev/null 2>&1; then
+        echo "rust-glancer already on PATH: $(command -v rust-glancer)"
+        return 0
+    fi
+    command -v cargo >/dev/null 2>&1 \
+        || die "cargo not found. Install Rust with rustup (https://rustup.rs), then re-run with --with-rust-glancer."
+
+    local src="${XDG_DATA_HOME:-$HOME/.local/share}/rust-glancer-src"
+    if [[ -d "$src/.git" ]]; then
+        git -C "$src" fetch --depth 1 origin tag "$RG_TAG"
+        git -C "$src" -c advice.detachedHead=false checkout -q "$RG_TAG"
+    else
+        git clone --depth 1 --branch "$RG_TAG" "$RG_REPO_URL" "$src"
+    fi
+
+    # Run cargo from inside the checkout: rustup then uses the repo's
+    # rust-toolchain.toml. A --git install from outside the checkout uses the
+    # default toolchain and fails on this release.
+    echo "Building rust-glancer $RG_TAG (this takes a few minutes) ..."
+    (cd "$src" && cargo install --locked --path crates/rust-glancer)
+
+    if command -v rustup >/dev/null 2>&1; then
+        rustup component add rust-src >/dev/null
+    fi
+    if command -v rust-glancer >/dev/null 2>&1; then
+        echo "Installed: $(command -v rust-glancer)"
+    else
+        warn "rust-glancer was built but is not on PATH. Add \$HOME/.cargo/bin to PATH."
+    fi
+}
 
 # --- 1. Prerequisites -------------------------------------------------------
 
@@ -64,9 +104,13 @@ if [[ -z "$CONFIG_DIR" ]]; then
     CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 fi
 
+if (( WITH_RG )); then
+    install_rust_glancer
+fi
+
 # Optional tools: report only, never fail.
 command -v rust-glancer >/dev/null 2>&1 \
-    || warn "rust-glancer not found on PATH. Rust LSP will stay off (see README.md, 'Install Rust Glancer')."
+    || warn "rust-glancer not found on PATH. Rust LSP will stay off (re-run with --with-rust-glancer, or see README.md)."
 if command -v rustup >/dev/null 2>&1; then
     rustup component list --installed 2>/dev/null | grep -q '^rust-src' \
         || warn "rust-src is not installed. Run: rustup component add rust-src"

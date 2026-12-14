@@ -103,29 +103,40 @@ rustup component add rust-src
 
 ### 3. Install Rust Glancer
 
-Pick one option.
+Rust Glancer is the only Rust language server in this config. The `rust-glancer` binary must be on your PATH, or Rust LSP stays off. Neovim still starts.
 
-**Prebuilt binary:** download the build for your platform from the [releases page](https://github.com/rust-glancer/rust-glancer/releases). Put `rust-glancer` on your PATH.
-
-**Windows (Scoop):** Rust Glancer has Scoop support. See the [install docs](https://rust-glancer.github.io/docs/usage/INSTALL.html) for the current bucket and command.
-
-**Build from source** (any platform, needs cargo):
+Install it with cargo, from a checkout of a release tag. Run cargo from inside the checkout, so rustup uses the repo's pinned toolchain. Installing with `cargo install --git` from outside the checkout uses your default toolchain and fails on this release.
 
 ```bash
-git clone https://github.com/rust-glancer/rust-glancer
+git clone --depth 1 --branch v0.5.3 https://github.com/rust-glancer/rust-glancer
 cd rust-glancer
-cargo build --release -p rust-glancer
+cargo install --locked --path crates/rust-glancer
 ```
 
-Then add `target/release/` to your PATH, or point the config at the built binary.
+On Windows (PowerShell):
 
-Check it is found:
+```powershell
+git clone --depth 1 --branch v0.5.3 https://github.com/rust-glancer/rust-glancer
+cd rust-glancer
+cargo install --locked --path crates\rust-glancer\
+```
+
+The binary goes to `~/.cargo/bin` (Windows: `%USERPROFILE%\.cargo\bin`), which rustup puts on your PATH. Check it:
 
 ```bash
 rust-glancer --help
 ```
 
-**Mason:** Rust Glancer is also in the Mason registry, but this config does not rely on Mason for it.
+Or let the installer do it: `./install.sh --with-rust-glancer` (macOS, Linux) or `.\install.ps1 -WithRustGlancer` (Windows). It runs the same steps and installs `rust-src`.
+
+Rust Glancer needs `rust-src` (step 2). Start Neovim, open a `.rs` file, and run `:LspInfo`. `rust_glancer` should be attached, and `rust_analyzer` should not.
+
+**Notes:**
+- The first build takes a few minutes.
+- Do not run `cargo install --path .` at the repo root on `v0.5.3`. The root is a virtual workspace, so it fails. Use the `crates/rust-glancer` path.
+- Diagnostics (`cargo check` errors) are off by default. See issue [#3](https://github.com/theodoreOnzGit/neovideConfig/issues/3).
+- Rust Glancer reads its settings from `init_options`, not `settings`. This config sets none, so upstream defaults apply.
+- Rust Glancer is not installed through Mason. This config does not depend on Mason for it.
 
 ### 4. Install this config
 

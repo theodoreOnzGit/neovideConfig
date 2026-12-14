@@ -27,6 +27,10 @@
 .PARAMETER Branch
     Branch to clone when no checkout exists. Default: main.
 
+.PARAMETER WithRustGlancer
+    Build and install the rust-glancer binary with cargo, from the pinned
+    release tag ($env:RUST_GLANCER_TAG overrides it; default v0.5.3). Needs rustup.
+
 .EXAMPLE
     .\install.ps1
     .\install.ps1 -Clean
@@ -36,7 +40,8 @@ param(
     [switch]$Clean,
     [switch]$NoPull,
     [switch]$Yes,
-    [string]$Branch = 'main'
+    [string]$Branch = 'main',
+    [switch]$WithRustGlancer
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +60,46 @@ function Invoke-Native {
     }
     finally {
         $ErrorActionPreference = $previous
+    }
+}
+
+function Install-RustGlancer {
+    if (Get-Command rust-glancer -ErrorAction SilentlyContinue) {
+        Write-Host "rust-glancer already on PATH: $((Get-Command rust-glancer).Source)"
+        return
+    }
+    if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+        throw 'cargo not found. Install Rust with rustup (https://rustup.rs), then re-run with -WithRustGlancer.'
+    }
+    $tag = if ($env:RUST_GLANCER_TAG) { $env:RUST_GLANCER_TAG } else { 'v0.5.3' }
+    $src = Join-Path $env:LOCALAPPDATA 'rust-glancer-src'
+    if (Test-Path (Join-Path $src '.git')) {
+        git -C $src fetch --depth 1 origin tag $tag
+        if ($LASTEXITCODE -ne 0) { throw "git fetch of $tag failed" }
+        git -C $src -c advice.detachedHead=false checkout -q $tag
+    }
+    else {
+        git clone --depth 1 --branch $tag 'https://github.com/rust-glancer/rust-glancer' $src
+        if ($LASTEXITCODE -ne 0) { throw 'git clone of rust-glancer failed' }
+    }
+
+    # Run cargo from inside the checkout so rustup uses the repo's rust-toolchain.toml.
+    Write-Host "Building rust-glancer $tag (this takes a few minutes) ..."
+    Push-Location $src
+    try {
+        cargo install --locked --path 'crates\rust-glancer\'
+        if ($LASTEXITCODE -ne 0) { throw 'cargo install rust-glancer failed' }
+    }
+    finally { Pop-Location }
+
+    if (Get-Command rustup -ErrorAction SilentlyContinue) {
+        rustup component add rust-src | Out-Null
+    }
+    if (Get-Command rust-glancer -ErrorAction SilentlyContinue) {
+        Write-Host "Installed: $((Get-Command rust-glancer).Source)"
+    }
+    else {
+        Write-Warning 'rust-glancer was built but is not on PATH. Add %USERPROFILE%\.cargo\bin to PATH.'
     }
 }
 
@@ -89,6 +134,8 @@ if ($stdpath.ExitCode -eq 0 -and $stdpath.Output) {
 if (-not $configDir) {
     $configDir = Join-Path $env:LOCALAPPDATA 'nvim'
 }
+
+if ($WithRustGlancer) { Install-RustGlancer }
 
 # Optional tools: report only, never fail.
 if (-not (Get-Command rust-glancer -ErrorAction SilentlyContinue)) {
