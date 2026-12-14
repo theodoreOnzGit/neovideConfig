@@ -93,7 +93,6 @@ Verified:
 - No `rust_analyzer` references remain in this folder.
 - LuaSnip build condition: `vim.fn.executable("make")` returns both branches correctly
   (checked with and without `make` on PATH). Not yet run through lazy.nvim.
-
 - Ubuntu job steps, run locally with Neovim 0.11.0 (official binary, Linux x86_64):
   `install.sh --no-pull` (fresh install and backup), `Lazy! sync`, and
   `tests/check.lua`, which passed all checks. Negative test: an injected startup
@@ -103,7 +102,7 @@ Verified:
 Not verified:
 
 - The Windows, macOS and Arch jobs of CI (#10) have not run yet. Their first run is the test.
-- `:checkhealth` output, and LSP attachment for Lua and LaTeX.
+- `:checkhealth` output.
 - LSP attachment for Lua, LaTeX, and Rust Glancer. Rust Glancer capabilities.
 - `install.ps1` at runtime on Windows.
 - Any installer run on macOS.
