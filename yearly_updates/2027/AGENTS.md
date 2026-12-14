@@ -5,7 +5,7 @@ points here. Read this before changing anything in this folder.
 
 ## Hard rules
 
-- **Response length:** summarise every response in one paragraph, five lines at most, unless the user asks for more. Shorter is better.
+- **Response format:** answer in one short paragraph, then at most 3–4 summary bullet points. Shorter is better. Expand only if the user asks.
 
 ## Scope
 
