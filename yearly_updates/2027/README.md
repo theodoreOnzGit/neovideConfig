@@ -137,6 +137,9 @@ Rust Glancer needs `rust-src` (step 2). Start Neovim, open a `.rs` file, and run
 - Diagnostics (`cargo check` errors) run on save. This config sets `diagnostics.onSave` in `lua/lsp.lua`. Upstream's default is off.
 - Rust Glancer reads its settings from `init_options`, not `settings`. This config sets none, so upstream defaults apply.
 - Rust Glancer is not installed through Mason. This config does not depend on Mason for it.
+- The first start is slow. Rust Glancer indexes the workspace when it starts, so `:LspInfo` can show it attached while results are still loading. On a large workspace, give it a few minutes.
+- Windows Defender may quarantine `rust-glancer.exe`. Exclude `%USERPROFILE%\.cargo\bin` (and `%LOCALAPPDATA%\rust-glancer-src`) from real-time scanning.
+- **If you used the 2026 config, uninstall rust-analyzer from Mason first.** Run `:Mason`, select rust-analyzer and press `X`, or run `:MasonUninstall rust-analyzer`. `mason-lspconfig` enables every server Mason has installed, so a leftover rust-analyzer would start alongside Rust Glancer, and two Rust servers on one large project makes it slow and noisy.
 
 ### 4. Install this config
 
