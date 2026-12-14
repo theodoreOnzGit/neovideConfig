@@ -32,8 +32,8 @@ workarounds rather than porting them. See `README.md`, "Why the shift".
 3. **Rust Glancer settings go through `init_options` only.** The server ignores
    `settings` and `workspace/configuration`. No `init_options` are set yet, because
    the upstream key names have not been confirmed against its config schema.
-4. **Diagnostics stay off** (upstream default). Enabling them is a conscious choice
-   and waits on schema confirmation (#3).
+4. **Diagnostics on save.** `init_options.diagnostics.onSave = true` in `lua/lsp.lua`.
+   Upstream default is off. Verified: a type error appears on save. `onStartup` is off.
 5. **Keybindings: Telescope uses the leader prefix.** `<leader>ff`, `<leader>fb`,
    `<leader>fh`. This replaces the 2026 literal `\ff` / `\fb` / `\fh`, which the
    2026 README documented incorrectly as `<leader>` bindings. Harpoon keys are unchanged.

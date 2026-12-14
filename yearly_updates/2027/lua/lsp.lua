@@ -15,11 +15,16 @@ require("mason").setup()
 -- It is enabled only when the binary is on PATH, so a machine without it still
 -- starts Neovim cleanly.
 --
--- Rust Glancer reads its settings only from `init_options` (not `settings`).
--- None are set here: upstream defaults are used. Diagnostics (cargo check) are
--- off upstream by default; enable them with `diagnostics.onSave = true` once
--- the key is confirmed against upstream's config schema (tracked in issue #3).
+-- Rust Glancer reads its settings only from `init_options` (not `settings`),
+-- and only at startup: after changing them, run :LspRestart.
+-- Diagnostics (cargo check) are off upstream by default. Turned on here for
+-- save. Keys checked against upstream v0.5.3 (crates/lsp/proto/src/config).
 if vim.fn.executable("rust-glancer") == 1 then
+  vim.lsp.config("rust_glancer", {
+    init_options = {
+      diagnostics = { onSave = true },
+    },
+  })
   vim.lsp.enable("rust_glancer")
 else
   vim.notify(

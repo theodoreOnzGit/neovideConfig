@@ -134,7 +134,7 @@ Rust Glancer needs `rust-src` (step 2). Start Neovim, open a `.rs` file, and run
 **Notes:**
 - The first build takes a few minutes.
 - Do not run `cargo install --path .` at the repo root on `v0.5.3`. The root is a virtual workspace, so it fails. Use the `crates/rust-glancer` path.
-- Diagnostics (`cargo check` errors) are off by default. See issue [#3](https://github.com/theodoreOnzGit/neovideConfig/issues/3).
+- Diagnostics (`cargo check` errors) run on save. This config sets `diagnostics.onSave` in `lua/lsp.lua`. Upstream's default is off.
 - Rust Glancer reads its settings from `init_options`, not `settings`. This config sets none, so upstream defaults apply.
 - Rust Glancer is not installed through Mason. This config does not depend on Mason for it.
 
@@ -279,7 +279,7 @@ Rust Glancer reads its settings only from `init_options`. None are set in this c
 
 - No rust-analyzer. The Kovan scoping, cache caps and cache-priming workarounds are removed.
 - Rust Glancer offloads indexed packages to disk by default. Only the workspace's bodies are indexed; dependencies get semantic analysis only.
-- Diagnostics are off, so `cargo check` does not run on every save.
+- Diagnostics run on save, so `cargo check` runs on each save. Turn this off in `lua/lsp.lua` if it is too slow.
 - Only one Rust server runs.
 
 **Not yet measured.** Memory and startup numbers will be published only when measured ([#4](https://github.com/theodoreOnzGit/neovideConfig/issues/4)).
@@ -289,7 +289,7 @@ Rust Glancer reads its settings only from `init_options`. None are set in this c
 ## Known limitations
 
 - Rust Glancer is experimental, and some LSP features may be missing or partial. Each feature is being checked against the server ([#2](https://github.com/theodoreOnzGit/neovideConfig/issues/2)).
-- Diagnostics are off by default.
+- Diagnostics run on save here. `cargo check` runs on each save, which costs time on large workspaces.
 - Build scripts are not executed. Generated code appears only after you build the project.
 - Some changes take effect only after you save: new `impl` blocks and new imports. Same as upstream's documented behaviour.
 - LuaSnip's optional `jsregexp` library (snippet transforms) is not built. It is turned off on every platform, so `make` is not needed.
